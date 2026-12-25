@@ -15,7 +15,7 @@ setInterval(() => { if (kirli) { kirli = false; kaydet(); } }, 60000);
 const crypto = require('crypto');
 const ozet = (sifre, tuz) => crypto.scryptSync(sifre, tuz, 32).toString('hex');
 const IZIN = { engelle: 'oyuncu', kaldir: 'oyuncu', mesaj: 'oyuncu', duyuru: 'duyuru', guncelle: 'duyuru', reklam: 'duyuru', bolum: 'bolum', odul: 'odul', bakim: 'ayar', ayar: 'ayar' };
-const ALAN = ['cukur', 'coken', 'diken', 'testere', 'tavan', 'sahte', 'sahte_bayrak'];
+const ALAN = ['cukur', 'coken', 'diken', 'testere', 'tavan', 'sahte', 'sahte_bayrak', 'gokten'];
 const sayi = (x, alt, ust) => Math.min(ust, Math.max(alt, Math.round(Number(x)) || 0));
 const cuzdan = (id) => (Object.hasOwn(kayit.cuzdan, id) ? kayit.cuzdan[id] : { coin: 0, vip: 0 });
 function temizBolum(b) {
@@ -39,7 +39,7 @@ function yetkili(a, komut) {
   const y = Object.hasOwn(kayit.yoneticiler, a.ad) && kayit.yoneticiler[a.ad];
   return !!y && y.izin.includes(IZIN[komut]);
 }
-const paket = (id, ek) => ({ t: 'bilgi', duyuru: kayit.duyuru, surum: kayit.surum, link: kayit.link, reklam: kayit.reklam, bakim: kayit.bakim, engelli: Object.hasOwn(kayit.engel, id), bolumler: kayit.bolumler, ayar: kayit.ayar, cuzdan: cuzdan(id), ...ek });
+const paket = (id, ek) => ({ t: 'bilgi', duyuru: kayit.duyuru, surum: kayit.surum, link: kayit.link, reklam: kayit.reklam, bakim: kayit.bakim, engelli: Object.hasOwn(kayit.engel, id), bolumler: kayit.bolumler, ayar: kayit.ayar, cuzdan: cuzdan(id), online: new Set([...oyuncular.values()].map((o) => o.id)).size, ...ek });
 const redis = async (komut) => {
   if (!URL_) return null;
   const c = await fetch(URL_, { method: 'POST', headers: { Authorization: 'Bearer ' + TOKEN }, body: JSON.stringify(komut) });
@@ -127,7 +127,7 @@ wss.on('connection', (ws) => {
         kayit.surum = Number(m.surum) || 0;
         kayit.link = String(m.link || '').slice(0, 300);
       }
-      if (m.t === 'reklam') kayit.reklam = String(m.m || '').slice(0, 120);
+      if (m.t === 'reklam') kayit.reklam = String(m.m || '').slice(0, 300);
       if (m.t === 'bakim') kayit.bakim = !!m.acik;
       if (m.t === 'mesaj') {
         for (const [c, o] of oyuncular) if (o.id === id) yolla(c, paket(id, { mesaj: String(m.m || '').slice(0, 200) }));
